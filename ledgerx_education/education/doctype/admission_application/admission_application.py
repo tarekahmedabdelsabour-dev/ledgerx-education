@@ -46,6 +46,9 @@ class AdmissionApplication(Document):
 	def pay_registration(self, mode_of_payment, amount=None, reference=None):
 		"""The registration fee is received from the guardian and stays as an advance: the first fees invoice uses it."""
 		self.check_permission("write")
+		_row = frappe.db.get_value(self.doctype, self.name, ['status', 'registration_paid'], as_dict=True, for_update=True)  # row lock: a double click waits, then sees the result
+		for _k, _v in (_row or {}).items():
+			self.set(_k, _v)
 		if self.status in ("Rejected", "Withdrawn"):
 			frappe.throw(_("The application is {0}").format(_(self.status)))
 		if self.registration_paid:
